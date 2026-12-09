@@ -1,10 +1,26 @@
 "use client";
 
 import Link from "next/link";
+import { useAdminOrderBadgeStore } from "@/lib/store/adminOrderBadge.store";
 import { ADMIN_NAV_ITEMS, isAdminNavGroup, type AdminNavLink } from "./admin-nav-items";
 
 function isLinkActive(pathname: string, link: AdminNavLink) {
   return link.exact ? pathname === link.href : pathname.startsWith(link.href);
+}
+
+// Same "9+" cap as the bell. The feed returns the latest 20 orders, so above
+// 9 an exact figure couldn't always be trusted anyway.
+function NewOrdersBadge() {
+  const count = useAdminOrderBadgeStore((state) => state.newOrders);
+  if (count <= 0) return null;
+  return (
+    <span
+      aria-label={`${count} new ${count === 1 ? "order" : "orders"}`}
+      className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 text-[11px] font-bold leading-none text-white"
+    >
+      {count > 9 ? "9+" : count}
+    </span>
+  );
 }
 
 function NavLink({
@@ -21,7 +37,12 @@ function NavLink({
   return (
     <Link
       href={link.href}
-      onClick={onNavigate}
+      onClick={() => {
+        // Entering Orders is acknowledged by AdminOrderNotifications; this
+        // covers clicking it again while already there.
+        if (link.badge === "newOrders") useAdminOrderBadgeStore.getState().markOrdersSeen();
+        onNavigate?.();
+      }}
       aria-current={active ? "page" : undefined}
       className={`flex items-center gap-3 rounded-xl py-2.5 text-sm font-semibold transition-colors ${
         indent ? "pl-9 pr-3" : "px-3"
@@ -33,6 +54,7 @@ function NavLink({
     >
       <link.Icon className="h-[18px] w-[18px] shrink-0" />
       {link.label}
+      {link.badge === "newOrders" && <NewOrdersBadge />}
     </Link>
   );
 }

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { io } from "socket.io-client";
 import { ApiError } from "@/lib/api/ApiError";
 import { apiFetch, BACKEND_ORIGIN } from "@/lib/api/client";
+import { useAdminOrderBadgeStore } from "@/lib/store/adminOrderBadge.store";
 
 import { watchAdminOrderNotifications, type AdminOrderNotification, type AdminOrderFeed } from "@/lib/notifications/adminOrderNotifications";
 export type { AdminOrderNotification } from "@/lib/notifications/adminOrderNotifications";
@@ -295,6 +296,7 @@ export function useAdminOrderNotifications(enabled: boolean) {
       onFeed: (feed) => {
         setNotifications(feed.items);
         setUnreadCount(feed.unreadCount);
+        useAdminOrderBadgeStore.setState({ newOrders: feed.unreadCount, ready: true });
         if (feed.unreadCount === 0) stopAlert();
       },
       onNewOrders: (orders) => {
@@ -314,6 +316,7 @@ export function useAdminOrderNotifications(enabled: boolean) {
     return () => {
       watcher.dispose();
       watcherRef.current = null;
+      useAdminOrderBadgeStore.setState({ newOrders: 0, ready: false });
       window.removeEventListener("online", refresh);
       window.removeEventListener("focus", refresh);
       document.removeEventListener("visibilitychange", onVisibility);
@@ -329,6 +332,13 @@ export function useAdminOrderNotifications(enabled: boolean) {
     stopAlert();
     watcherRef.current?.markAllRead();
   }, [stopAlert]);
+
+  // Lets the Orders menu item acknowledge new orders through the same
+  // optimistic, rollback-on-failure path the bell uses.
+  useEffect(() => {
+    useAdminOrderBadgeStore.setState({ markOrdersSeen: markAllRead });
+    return () => useAdminOrderBadgeStore.setState({ markOrdersSeen: () => {} });
+  }, [markAllRead]);
 
   return { notifications, toasts, unreadCount, loadError, soundReady, needsConfirm, enableAlerts, dismissConfirm, dismissToast, markAllRead };
 }

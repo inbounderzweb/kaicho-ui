@@ -45,6 +45,28 @@ export function updateStoreSettings(
   });
 }
 
+// New-order email recipients. Admin-only and deliberately separate from
+// StoreSettings, which the public storefront endpoint also returns.
+export const MAX_ORDER_NOTIFICATION_CC_EMAILS = 10;
+
+export interface OrderNotificationEmails {
+  /** From the deployment config (ADMIN_NOTIFICATION_EMAIL); read-only here. */
+  primaryEmails: string[];
+  ccEmails: string[];
+  updatedAt: string;
+}
+
+export function fetchOrderNotificationEmails(): Promise<{ emails: OrderNotificationEmails }> {
+  return apiFetch<{ emails: OrderNotificationEmails }>("/admin/settings/notification-emails", { method: "GET" });
+}
+
+export function updateOrderNotificationEmails(ccEmails: string[]): Promise<{ emails: OrderNotificationEmails }> {
+  return apiFetch<{ emails: OrderNotificationEmails }>("/admin/settings/notification-emails", {
+    method: "PUT",
+    body: JSON.stringify({ ccEmails }),
+  });
+}
+
 // Public, unauthenticated — same shape, used by the storefront cart.
 export function fetchPublicStoreSettings(
   opts?: PublicReadOptions

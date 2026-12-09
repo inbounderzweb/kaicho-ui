@@ -12,6 +12,7 @@ import {
 import { ApiError } from "@/lib/api/ApiError";
 import DeliveryAreasCard from "./DeliveryAreasCard";
 import PriceDisplayCard from "./PriceDisplayCard";
+import OrderNotificationEmailsCard from "./OrderNotificationEmailsCard";
 
 export default function SettingsClient() {
   const { data, isLoading, isError, error, refetch } = useStoreSettings();
@@ -165,6 +166,8 @@ export default function SettingsClient() {
         key={`${data.settings.updatedAt}-${data.settings.restrictDeliveryToStates}-${(data.settings.serviceableStates ?? []).join("|")}`}
         settings={data.settings}
       />
+
+      <OrderNotificationEmailsCard />
 
       {data.settings.updatedAt && (
         <p className="text-xs text-black/40 dark:text-white/40">

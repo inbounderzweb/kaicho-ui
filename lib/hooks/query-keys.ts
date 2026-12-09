@@ -13,6 +13,7 @@ import type { YouTubeVideoQueryParams } from "../api/youtubeVideo";
 import type { PopupQueryParams } from "../api/popup";
 import type { PublicBlogListParams } from "../api/blogPublic";
 import type { AdminInquiryQueryParams } from "../api/inquiry";
+import type { CampaignLeadFilterParams, CampaignLeadQueryParams } from "../api/campaign";
 
 export const authKeys = {
   me: ["auth", "me"] as const,
@@ -175,6 +176,7 @@ export const wishlistKeys = {
 export const settingsKeys = {
   admin: ["admin", "settings"] as const,
   public: ["public", "settings"] as const,
+  notificationEmails: ["admin", "settings", "notification-emails"] as const,
 };
 
 // Customer-facing commerce namespaces — same non-"admin"-prefixed
@@ -200,6 +202,12 @@ export const addressKeys = {
 export const checkoutKeys = {
   all: ["checkout"] as const,
   preview: ["checkout", "preview"] as const,
+};
+
+export const campaignKeys = {
+  list: (params: CampaignLeadQueryParams) => ["admin", "campaign-leads", "list", params] as const,
+  summary: (params: CampaignLeadFilterParams) => ["admin", "campaign-leads", "summary", params] as const,
+  filters: ["admin", "campaign-leads", "filters"] as const,
 };
 
 export const seoKeys = {

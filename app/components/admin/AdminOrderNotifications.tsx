@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useAdminOrderNotifications, type AdminOrderNotification } from "@/lib/hooks/admin/useAdminOrderNotifications";
+import { useAdminOrderBadgeStore } from "@/lib/store/adminOrderBadge.store";
 import { IconBell } from "../ui/icons";
 
 const currency = new Intl.NumberFormat("en-IN", {
@@ -22,6 +24,17 @@ export default function AdminOrderNotifications({ enabled }: { enabled: boolean 
   const { notifications, toasts, unreadCount, loadError, soundReady, needsConfirm, enableAlerts, dismissConfirm, dismissToast, markAllRead } = useAdminOrderNotifications(enabled);
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const pathname = usePathname();
+  const inOrders = pathname?.startsWith("/admin/orders") ?? false;
+  const feedReady = useAdminOrderBadgeStore((state) => state.ready);
+
+  // Opening the Orders section acknowledges the new orders, as opening the
+  // bell does. Keyed on ENTERING the section rather than on the count, so an
+  // order that arrives while an admin is already on Orders still rings and
+  // shows its badge.
+  useEffect(() => {
+    if (inOrders && feedReady) markAllRead();
+  }, [inOrders, feedReady, markAllRead]);
 
   useEffect(() => {
     if (!open) return;

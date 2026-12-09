@@ -16,6 +16,7 @@ import {
   IconSettings,
   IconMegaphone,
   IconSearch,
+  IconChartBar,
   type IconProps,
 } from "../ui/icons";
 
@@ -24,6 +25,8 @@ export interface AdminNavLink {
   label: string;
   Icon: (props: IconProps) => ReactElement;
   exact?: boolean;
+  // A live count shown beside the label (see AdminNavLinks).
+  badge?: "newOrders";
 }
 
 export interface AdminNavGroup {
@@ -51,7 +54,7 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
       { href: "/admin/products", label: "Products", Icon: IconPackage },
     ],
   },
-  { href: "/admin/orders", label: "Orders", Icon: IconTruck },
+  { href: "/admin/orders", label: "Orders", Icon: IconTruck, badge: "newOrders" },
   {
     label: "Coupons",
     Icon: IconTicket,
@@ -83,7 +86,10 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
   {
     label: "Marketing",
     Icon: IconMegaphone,
-    children: [{ href: "/admin/popups", label: "Popups", Icon: IconMegaphone }],
+    children: [
+      { href: "/admin/popups", label: "Popups", Icon: IconMegaphone },
+      { href: "/admin/campaign-leads", label: "Campaign Leads", Icon: IconChartBar },
+    ],
   },
   {
     label: "SEO Management",

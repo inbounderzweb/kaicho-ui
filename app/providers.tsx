@@ -8,6 +8,7 @@ import { useAuthStore } from "@/lib/store/auth.store";
 import InteractionTrackingProvider from "./components/interaction/InteractionTrackingProvider";
 import AddToCartToast from "./components/cart/AddToCartToast";
 import TrackingConsentBanner from "./components/interaction/TrackingConsentBanner";
+import CampaignAttributionTracker from "./components/analytics/CampaignAttributionTracker";
 
 export default function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(
@@ -54,6 +55,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
     <QueryClientProvider client={queryClient}>
       {children}
       <InteractionTrackingProvider />
+      <CampaignAttributionTracker />
       <TrackingConsentBanner />
       <AddToCartToast />
     </QueryClientProvider>
