@@ -82,7 +82,9 @@ export default function OrderDetailClient({ orderNumber }: { orderNumber: string
   const [cancelError, setCancelError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!order || order.status === "PENDING_PAYMENT") return;
+    // CANCELLED is also how an unpaid order ends up (customer cancels it, or
+    // its payment window expires), so it is never a purchase.
+    if (!order || order.status === "PENDING_PAYMENT" || order.status === "CANCELLED") return;
     if (!markPurchaseTracked(order.orderNumber)) return;
     trackEvent("purchase", {
       transaction_id: order.orderNumber,
